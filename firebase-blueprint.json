@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and subscription information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email", "description": "User email" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "photoURL": { "type": "string", "description": "User profile photo URL" },
+        "plan": { "type": "string", "enum": ["free", "pro", "premium"], "description": "Subscription plan" },
+        "usageCount": { "type": "number", "description": "Number of analyses performed" },
+        "stripeCustomerId": { "type": "string", "description": "Stripe customer ID" },
+        "subscriptionId": { "type": "string", "description": "Stripe subscription ID" },
+        "currency": { "type": "string", "description": "User preferred currency" },
+        "country": { "type": "string", "description": "User detected country" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["uid", "email", "plan", "usageCount"]
+    },
+    "Resume": {
+      "title": "Resume",
+      "description": "Uploaded or built resume data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique resume ID" },
+        "userId": { "type": "string", "description": "Owner's UID" },
+        "fileName": { "type": "string", "description": "Original file name" },
+        "fileUrl": { "type": "string", "description": "Firebase Storage URL" },
+        "extractedText": { "type": "string", "description": "Text content of the resume" },
+        "type": { "type": "string", "enum": ["upload", "builder"], "description": "How the resume was created" },
+        "builderData": { "type": "object", "description": "Form data for built resumes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "userId", "type", "createdAt"]
+    },
+    "AnalysisResult": {
+      "title": "AnalysisResult",
+      "description": "AI analysis of a resume against a job description",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique analysis ID" },
+        "userId": { "type": "string", "description": "Owner's UID" },
+        "resumeId": { "type": "string", "description": "Reference to the resume" },
+        "jobDescription": { "type": "string", "description": "Job description text" },
+        "atsScore": { "type": "number", "description": "ATS score (0-100)" },
+        "missingKeywords": { "type": "array", "items": { "type": "string" }, "description": "Keywords missing from resume" },
+        "weakAreas": { "type": "array", "items": { "type": "string" }, "description": "Identified weak areas" },
+        "improvements": { "type": "array", "items": { "type": "string" }, "description": "Suggested improvements" },
+        "rewrittenBullets": { "type": "array", "items": { "type": "string" }, "description": "AI-optimized bullet points" },
+        "optimizedResume": { "type": "string", "description": "Full optimized resume text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "userId", "resumeId", "atsScore", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/resumes/{resumeId}": {
+      "schema": "Resume",
+      "description": "User resumes"
+    },
+    "/analysis_results/{analysisId}": {
+      "schema": "AnalysisResult",
+      "description": "AI analysis results"
+    }
+  }
+}

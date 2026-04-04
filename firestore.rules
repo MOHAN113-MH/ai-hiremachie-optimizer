@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin' ||
+          (request.auth.token.email == "km6599828@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function getRole(data) {
+      return data.get('role', 'user');
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['uid', 'email', 'displayName', 'photoURL', 'plan', 'usageCount', 'stripeCustomerId', 'subscriptionId', 'role', 'currency', 'country', 'updatedAt']) &&
+        (!('uid' in data) || data.uid is string) &&
+        (!('email' in data) || (data.email is string && isValidEmail(data.email))) &&
+        (!('plan' in data) || data.plan in ['free', 'pro', 'premium']) &&
+        (!('usageCount' in data) || data.usageCount is number) &&
+        (!('displayName' in data) || data.displayName is string) &&
+        (!('photoURL' in data) || data.photoURL is string) &&
+        (!('country' in data) || data.country is string) &&
+        (!('currency' in data) || data.currency is string) &&
+        (!('updatedAt' in data) || data.updatedAt is string);
+    }
+
+    function isValidResume(data) {
+      return hasOnlyAllowedFields(['id', 'userId', 'fileName', 'fileUrl', 'extractedText', 'type', 'builderData', 'createdAt']) &&
+        (!('id' in data) || data.id is string) &&
+        (!('userId' in data) || data.userId is string) &&
+        (!('type' in data) || data.type in ['upload', 'builder']) &&
+        (!('createdAt' in data) || data.createdAt is string);
+    }
+
+    function isValidAnalysisResult(data) {
+      return hasOnlyAllowedFields(['id', 'userId', 'resumeId', 'jobDescription', 'atsScore', 'missingKeywords', 'weakAreas', 'improvements', 'rewrittenBullets', 'optimizedResume', 'createdAt']) &&
+        (!('id' in data) || data.id is string) &&
+        (!('userId' in data) || data.userId is string) &&
+        (!('resumeId' in data) || data.resumeId is string) &&
+        (!('atsScore' in data) || data.atsScore is number) &&
+        (!('createdAt' in data) || data.createdAt is string);
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && 
+                       isValidUser(request.resource.data) && 
+                       getRole(request.resource.data) != 'admin' &&
+                       request.resource.data.keys().hasAll(['uid', 'email', 'plan', 'usageCount']);
+      allow update: if (isOwner(userId) && isValidUser(request.resource.data) && getRole(request.resource.data) == getRole(resource.data)) || isAdmin();
+    }
+
+    match /resumes/{resumeId} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidResume(request.resource.data);
+      allow update: if isDocOwner() && isValidResume(request.resource.data);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /analysis_results/{analysisId} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidAnalysisResult(request.resource.data);
+      allow update: if isDocOwner() && isValidAnalysisResult(request.resource.data);
+      allow delete: if isDocOwner() || isAdmin();
+    }
+  }
+}
