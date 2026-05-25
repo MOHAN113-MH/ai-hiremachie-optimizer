@@ -2,27 +2,24 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
-import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import Dashboard from './pages/Dashboard';
-import AnalyzerPage from './pages/AnalyzerPage';
-import ResultsPage from './pages/ResultsPage';
-import ResultsListPage from './pages/ResultsListPage';
-import ResumesPage from './pages/ResumesPage';
-import ResumeBuilderPage from './pages/ResumeBuilderPage';
-import ResumeGuidePage from './pages/ResumeGuidePage';
-import PricingPage from './pages/PricingPage';
-import SettingsPage from './pages/SettingsPage';
-import TemplatesPage from './pages/TemplatesPage';
+
+// Lazy load pages for the new Solar Platform
+const LandingPage = React.lazy(() => import('./pages/LandingPage'));
+const LoginPage = React.lazy(() => import('./pages/LoginPage'));
+const SignupPage = React.lazy(() => import('./pages/SignupPage'));
+const Dashboard = React.lazy(() => import('./pages/Dashboard'));
+const DesignerPage = React.lazy(() => import('./pages/DesignerPage'));
+const ProjectsPage = React.lazy(() => import('./pages/ProjectsPage'));
+const ReportsPage = React.lazy(() => import('./pages/ReportsPage'));
+const SettingsPage = React.lazy(() => import('./pages/SettingsPage'));
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-black">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-solar-orange"></div>
       </div>
     );
   }
@@ -34,74 +31,63 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
+const LoadingScreen = () => (
+  <div className="min-h-screen flex items-center justify-center bg-black">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+  </div>
+);
+
 export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
         <Router>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
-            
-            <Route path="/dashboard" element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/analyze" element={
-              <ProtectedRoute>
-                <AnalyzerPage />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/results/:id" element={
-              <ProtectedRoute>
-                <ResultsPage />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/results" element={
-              <ProtectedRoute>
-                <ResultsListPage />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/resumes" element={
-              <ProtectedRoute>
-                <ResumesPage />
-              </ProtectedRoute>
-            } />
-            
-            <Route path="/builder" element={
-              <ProtectedRoute>
-                <ResumeBuilderPage />
-              </ProtectedRoute>
-            } />
-  
-            <Route path="/guide" element={
-              <ProtectedRoute>
-                <ResumeGuidePage />
-              </ProtectedRoute>
-            } />
-  
-            <Route path="/templates" element={
-              <ProtectedRoute>
-                <TemplatesPage />
-              </ProtectedRoute>
-            } />
-  
-            <Route path="/settings" element={
-              <ProtectedRoute>
-                <SettingsPage />
-              </ProtectedRoute>
-            } />
-  
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" />} />
-          </Routes>
+          <React.Suspense fallback={<LoadingScreen />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+
+              <Route path="/dashboard" element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/designer" element={
+                <ProtectedRoute>
+                  <DesignerPage />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/designer/:projectId" element={
+                <ProtectedRoute>
+                  <DesignerPage />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/projects" element={
+                <ProtectedRoute>
+                  <ProjectsPage />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/reports" element={
+                <ProtectedRoute>
+                  <ReportsPage />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/settings" element={
+                <ProtectedRoute>
+                  <SettingsPage />
+                </ProtectedRoute>
+              } />
+
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" />} />
+            </Routes>
+          </React.Suspense>
         </Router>
       </AuthProvider>
     </ErrorBoundary>

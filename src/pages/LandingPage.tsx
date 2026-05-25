@@ -1,190 +1,133 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, Zap, BarChart3, FileText, ArrowRight, Star } from 'lucide-react';
-import Layout from '../components/Layout';
-import { motion } from 'motion/react';
-import { cn } from '../lib/utils';
+import { useNavigate, Link } from 'react-router-dom';
+import { Zap, Sun, Shield, BarChart3, Globe, ArrowRight, CheckCircle2 } from 'lucide-react';
 
-const LandingPage: React.FC = () => {
-  const features = [
-    {
-      icon: BarChart3,
-      title: "ATS Score Analysis",
-      description: "Get a real-time score of how well your resume matches the job description."
-    },
-    {
-      icon: Zap,
-      title: "Keyword Matching",
-      description: "Identify missing keywords that are crucial for passing automated filters."
-    },
-    {
-      icon: FileText,
-      title: "AI Resume Builder",
-      description: "Create professional resumes from scratch with AI-powered suggestions."
-    }
-  ];
-
-  const plans = [
-    {
-      name: "Free",
-      price: "$0",
-      features: ["1 Resume Analysis", "Basic ATS Feedback", "Standard Templates"],
-      cta: "Start Free",
-      popular: false
-    },
-    {
-      name: "Pro",
-      price: "$19",
-      features: ["Unlimited Analysis", "AI Bullet Suggestions", "Keyword Optimization"],
-      cta: "Get Pro",
-      popular: true
-    },
-    {
-      name: "Premium",
-      price: "$39",
-      features: ["Everything in Pro", "Cover Letter Generator", "LinkedIn Optimization", "1-on-1 Review"],
-      cta: "Go Premium",
-      popular: false
-    }
-  ];
+export default function LandingPage() {
+  const navigate = useNavigate();
 
   return (
-    <Layout>
+    <div className="min-h-screen bg-black text-white selection:bg-blue-500/30">
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full z-50 border-b border-white/10 bg-black/50 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+              <Zap className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-xl font-black tracking-tighter">SOLARDESIGNER</span>
+          </div>
+          <div className="hidden md:flex items-center gap-10">
+            <Link to="#features" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Features</Link>
+            <Link to="#showcase" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Showcase</Link>
+            <Link to="#pricing" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Pricing</Link>
+            <button
+              onClick={() => navigate('/login')}
+              className="bg-white text-black px-6 py-2.5 rounded-full text-sm font-bold hover:bg-gray-200 transition-all active:scale-95"
+            >
+              Sign In
+            </button>
+          </div>
+        </div>
+      </nav>
+
       {/* Hero Section */}
-      <section className="relative pt-32 pb-40 overflow-hidden">
-        {/* AI Decorative Elements */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10">
-          <div className="mesh-gradient absolute inset-0 opacity-40" />
-          <div className="ai-glow absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-[120px] animate-pulse" />
-          <div className="ai-glow absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[150px] animate-pulse delay-1000" />
-        </div>
+      <section className="pt-40 pb-20 px-6 relative overflow-hidden">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-blue-600/20 blur-[120px] rounded-full -z-10" />
 
-        <div className="text-center max-w-6xl mx-auto px-4 space-y-12">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
-            <div className="inline-flex items-center space-x-3 px-6 py-2.5 rounded-full bg-white/50 backdrop-blur-xl border border-blue-100 shadow-xl shadow-blue-500/5 mb-10">
-              <div className="w-2 h-2 bg-blue-600 rounded-full animate-ping" />
-              <span className="text-blue-700 text-sm font-black uppercase tracking-[0.2em]">The Future of Career Growth</span>
-            </div>
-            
-            <h1 className="text-8xl md:text-9xl font-black text-slate-900 tracking-tighter leading-[0.85] mb-10">
-              HireMachie <span className="text-blue-600">AI</span>
-            </h1>
-            
-            <h2 className="text-5xl md:text-6xl font-black text-slate-800 tracking-tight mb-10">
-              Get Hired Faster with AI
-            </h2>
-            
-            <p className="mt-8 text-2xl text-slate-600 max-w-3xl mx-auto leading-relaxed font-medium">
-              The ultimate AI-powered resume optimization platform. 
-              Analyze, optimize, and land your dream job with <span className="text-slate-900 font-black">HireMachie AI</span>.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="flex flex-col sm:flex-row items-center justify-center space-y-6 sm:space-y-0 sm:space-x-6"
-          >
-            <Link
-              to="/signup"
-              className="w-full sm:w-auto px-12 py-6 bg-blue-600 text-white rounded-[2rem] font-black text-2xl hover:bg-blue-700 transition-all shadow-2xl shadow-blue-200 flex items-center justify-center space-x-4 group active:scale-95"
-            >
-              <span>Get Started Free</span>
-              <ArrowRight className="w-7 h-7 group-hover:translate-x-2 transition-transform" />
-            </Link>
-            <Link
-              to="/pricing"
-              className="w-full sm:w-auto px-12 py-6 bg-white text-slate-900 border-2 border-slate-100 rounded-[2rem] font-black text-2xl hover:bg-slate-50 transition-all shadow-xl shadow-slate-200/50 active:scale-95"
-            >
-              View Pricing
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-32 bg-slate-900 rounded-[4rem] mx-4 shadow-2xl relative overflow-hidden">
-        <div className="mesh-gradient absolute inset-0 opacity-10" />
-        <div className="max-w-7xl mx-auto px-8 relative z-10">
-          <div className="text-center mb-24">
-            <h2 className="text-5xl font-black text-white tracking-tight mb-6">Everything you need to land your dream job</h2>
-            <p className="text-xl text-slate-400 font-medium">Powerful AI tools designed for modern job seekers.</p>
+        <div className="max-w-5xl mx-auto text-center space-y-8">
+          <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-4 py-2 rounded-full text-blue-400 text-xs font-bold uppercase tracking-widest animate-fade-in">
+             <Sun className="w-4 h-4" />
+             The Future of Solar Engineering
           </div>
-          <div className="grid md:grid-cols-3 gap-10">
-            {features.map((feature, i) => (
-              <div key={i} className="p-10 rounded-[3rem] bg-slate-800/50 backdrop-blur-xl border border-slate-700 hover:border-blue-500/50 transition-all group">
-                <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-blue-500/20 mb-8 group-hover:scale-110 group-hover:rotate-3 transition-transform">
-                  <feature.icon className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-2xl font-black text-white mb-4">{feature.title}</h3>
-                <p className="text-slate-400 leading-relaxed text-lg font-medium">{feature.description}</p>
-              </div>
-            ))}
+          <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9]">
+            Design Solar with <br />
+            <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent italic">AI Precision</span>
+          </h1>
+          <p className="text-xl text-gray-400 max-w-2xl mx-auto font-medium">
+            Professional 3D rooftop simulation, AI-powered layouts, and instant ROI analysis for modern solar installers.
+          </p>
+          <div className="flex flex-col md:flex-row items-center justify-center gap-4 pt-4">
+            <button
+              onClick={() => navigate('/signup')}
+              className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-10 py-5 rounded-2xl text-lg font-bold transition-all shadow-xl shadow-blue-500/20 flex items-center justify-center gap-2 group"
+            >
+              Get Started Free
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </button>
+            <button className="w-full md:w-auto bg-white/5 hover:bg-white/10 border border-white/10 text-white px-10 py-5 rounded-2xl text-lg font-bold transition-all backdrop-blur-lg">
+              Book a Demo
+            </button>
           </div>
         </div>
+
+        {/* Dashboard Preview */}
+        <div className="mt-24 max-w-6xl mx-auto bg-zinc-900 rounded-3xl border border-white/10 shadow-2xl overflow-hidden relative group">
+           <div className="aspect-video bg-black relative">
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/50" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                 <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center shadow-2xl animate-pulse">
+                    <Zap className="w-10 h-10 text-white" />
+                 </div>
+              </div>
+              <img
+                src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&q=80&w=2070"
+                alt="Solar Panel 3D Preview"
+                className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
+              />
+           </div>
+        </div>
       </section>
 
-      {/* Pricing Section */}
-      <section className="py-32">
-        <div className="text-center mb-24 px-4">
-          <h2 className="text-5xl font-black text-slate-900 tracking-tight mb-6">Simple, Transparent Pricing</h2>
-          <p className="text-xl text-slate-500 font-medium">Choose the plan that's right for your career stage.</p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-10 max-w-7xl mx-auto px-4">
-          {plans.map((plan, i) => (
-            <div
-              key={i}
-              className={cn(
-                "p-10 rounded-[3.5rem] border transition-all relative flex flex-col",
-                plan.popular 
-                  ? "bg-white border-blue-600 shadow-[0_32px_64px_-12px_rgba(37,99,235,0.2)] scale-105 z-10" 
-                  : "bg-white/50 border-slate-100 hover:border-slate-200 shadow-xl shadow-slate-200/50"
-              )}
-            >
-              {plan.popular && (
-                <span className="absolute -top-5 left-1/2 -translate-x-1/2 px-6 py-2 bg-blue-600 text-white text-xs font-black rounded-full uppercase tracking-[0.2em] shadow-xl shadow-blue-200">
-                  Most Popular
-                </span>
-              )}
-              <div className="mb-10">
-                <h3 className="text-2xl font-black text-slate-900">{plan.name}</h3>
-                <div className="mt-6 flex items-baseline">
-                  <span className="text-6xl font-black text-slate-900 tracking-tighter">{plan.price}</span>
-                  <span className="ml-2 text-slate-500 font-bold">/month</span>
-                </div>
-              </div>
-              <ul className="space-y-5 mb-12 flex-1">
-                {plan.features.map((feature, j) => (
-                  <li key={j} className="flex items-center space-x-4 text-slate-600 font-medium">
-                    <div className="w-6 h-6 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-blue-500" />
-                    </div>
-                    <span className="text-base">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/signup"
-                className={cn(
-                  "block w-full py-5 rounded-[2rem] font-black text-lg text-center transition-all active:scale-95",
-                  plan.popular
-                    ? "bg-blue-600 text-white hover:bg-blue-700 shadow-2xl shadow-blue-200"
-                    : "bg-slate-100 text-slate-900 hover:bg-slate-200"
-                )}
-              >
-                {plan.cta}
-              </Link>
+      {/* Features */}
+      <section className="py-32 px-6 bg-zinc-950">
+         <div className="max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+               <FeatureCard
+                icon={<Globe className="w-8 h-8 text-blue-400" />}
+                title="Satellite Integration"
+                description="Import rooftops directly from high-resolution satellite imagery with sub-meter accuracy."
+               />
+               <FeatureCard
+                icon={<Zap className="w-8 h-8 text-yellow-400" />}
+                title="AI Auto Layout"
+                description="Our neural network automatically optimizes panel placement, avoiding obstacles and shading."
+               />
+               <FeatureCard
+                icon={<Shield className="w-8 h-8 text-green-400" />}
+                title="Shadow Analysis"
+                description="Simulate real-time sun paths and seasonal shading to guarantee production estimates."
+               />
             </div>
-          ))}
+         </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-40 px-6 relative overflow-hidden text-center">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <h2 className="text-4xl md:text-6xl font-bold tracking-tight">Ready to transform your <br /> solar workflow?</h2>
+          <p className="text-gray-400 text-lg">Join 500+ solar installers using our AI to close more deals.</p>
+          <button
+            onClick={() => navigate('/signup')}
+            className="bg-white text-black px-12 py-5 rounded-2xl text-xl font-black hover:bg-gray-200 transition-all active:scale-95"
+          >
+            Create Your First Project
+          </button>
         </div>
       </section>
-    </Layout>
+
+      <footer className="py-20 border-t border-white/5 text-center text-gray-600 text-sm">
+        <p>&copy; 2024 SolarDesigner 3D. All rights reserved.</p>
+      </footer>
+    </div>
   );
-};
+}
 
-export default LandingPage;
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
+  return (
+    <div className="p-8 rounded-3xl bg-black border border-white/5 hover:border-blue-500/30 transition-all group">
+       <div className="mb-6 group-hover:scale-110 transition-transform">{icon}</div>
+       <h3 className="text-2xl font-bold mb-4">{title}</h3>
+       <p className="text-gray-500 leading-relaxed">{description}</p>
+    </div>
+  );
+}

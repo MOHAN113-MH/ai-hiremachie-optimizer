@@ -1,173 +1,120 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  User,
+  Mail,
+  Lock,
+  Bell,
+  Shield,
+  LogOut,
+  ChevronRight,
+  CreditCard,
+  Building
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import Layout from '../components/Layout';
-import { User, Mail, Shield, Bell, CreditCard, LogOut, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { cn } from '../lib/utils';
-import { updateProfile } from 'firebase/auth';
-import { doc, updateDoc } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 
-const SettingsPage: React.FC = () => {
-  const { user, profile, logout } = useAuth();
-  const [displayName, setDisplayName] = useState(profile?.displayName || '');
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
+export default function SettingsPage() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    
-    setLoading(true);
-    setSuccess(false);
-    setError('');
-
+  const handleLogout = async () => {
     try {
-      await updateProfile(user, { displayName });
-      try {
-        await updateDoc(doc(db, 'users', user.uid), {
-          displayName,
-          updatedAt: new Date().toISOString()
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
-      }
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err: any) {
-      setError(err.message || 'Failed to update profile');
-    } finally {
-      setLoading(false);
+      await logout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Failed to log out', error);
     }
   };
 
+  const sections = [
+    {
+      title: 'Profile',
+      items: [
+        { label: 'Name', value: user?.displayName || 'Solar Installer', icon: <User className="w-4 h-4" /> },
+        { label: 'Email', value: user?.email, icon: <Mail className="w-4 h-4" /> },
+        { label: 'Company', value: 'EcoPower Solutions', icon: <Building className="w-4 h-4" /> },
+      ]
+    },
+    {
+      title: 'Subscription',
+      items: [
+        { label: 'Current Plan', value: 'Pro Enterprise', icon: <CreditCard className="w-4 h-4" /> },
+        { label: 'Next Billing', value: 'Nov 12, 2023', icon: <Clock className="w-4 h-4" /> },
+      ]
+    },
+    {
+      title: 'Security',
+      items: [
+        { label: 'Password', value: '••••••••', icon: <Lock className="w-4 h-4" /> },
+        { label: 'Two-Factor Auth', value: 'Disabled', icon: <Shield className="w-4 h-4" /> },
+      ]
+    }
+  ];
+
   return (
-    <Layout showSidebar>
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Settings</h1>
-          <p className="text-slate-500 mt-1 font-medium">Manage your account preferences and subscription.</p>
-        </div>
+    <div className="min-h-screen bg-black text-white p-8">
+      <div className="max-w-3xl mx-auto">
+        <header className="mb-12">
+          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+          <p className="text-gray-500 mt-1">Manage your account and preferences</p>
+        </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Sidebar Tabs */}
-          <div className="lg:col-span-1 space-y-2">
-            <button className="w-full flex items-center space-x-3 px-6 py-4 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-100 transition-all">
-              <User className="w-5 h-5" />
-              <span>Profile Information</span>
-            </button>
-            <button className="w-full flex items-center space-x-3 px-6 py-4 bg-white text-slate-500 hover:bg-slate-50 rounded-2xl font-bold transition-all">
-              <Bell className="w-5 h-5" />
-              <span>Notifications</span>
-            </button>
-            <button className="w-full flex items-center space-x-3 px-6 py-4 bg-white text-slate-500 hover:bg-slate-50 rounded-2xl font-bold transition-all">
-              <Shield className="w-5 h-5" />
-              <span>Security</span>
-            </button>
-            <button className="w-full flex items-center space-x-3 px-6 py-4 bg-white text-red-500 hover:bg-red-50 rounded-2xl font-bold transition-all" onClick={logout}>
-              <LogOut className="w-5 h-5" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-
-          {/* Content Area */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Profile Form */}
-            <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/50">
-              <h2 className="text-2xl font-black text-slate-900 mb-8 tracking-tight">Profile Details</h2>
-              
-              <form onSubmit={handleUpdateProfile} className="space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-slate-400 uppercase tracking-widest">Full Name</label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-medium text-slate-700"
-                      placeholder="Your Name"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-black text-slate-400 uppercase tracking-widest">Email Address</label>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input
-                      type="email"
-                      value={user?.email || ''}
-                      disabled
-                      className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl font-medium text-slate-400 cursor-not-allowed"
-                    />
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="p-4 bg-red-50 border border-red-100 rounded-2xl flex items-center space-x-3 text-red-600 text-sm">
-                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                {success && (
-                  <div className="p-4 bg-green-50 border border-green-100 rounded-2xl flex items-center space-x-3 text-green-600 text-sm">
-                    <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-                    <span>Profile updated successfully!</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black text-lg hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 flex items-center justify-center space-x-2 disabled:opacity-50"
-                >
-                  {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <span>Save Changes</span>}
-                </button>
-              </form>
-            </div>
-
-            {/* Subscription Card */}
-            <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/50">
-              <div className="flex items-center justify-between mb-8">
-                <h2 className="text-2xl font-black text-slate-900 tracking-tight">Current Plan</h2>
-                <div className={cn(
-                  "px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest",
-                  profile?.plan === 'free' ? "bg-slate-100 text-slate-500" : "bg-blue-100 text-blue-600"
-                )}>
-                  {profile?.plan} Plan
-                </div>
-              </div>
-
-              <div className="p-8 bg-slate-50 rounded-[2rem] border border-slate-100 flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-                    <CreditCard className="w-6 h-6 text-slate-400" />
-                  </div>
-                  <div>
-                    <div className="font-black text-slate-900">
-                      {profile?.plan === 'free' ? 'Free Forever' : 'Premium Subscription'}
+        <div className="space-y-12">
+          {sections.map((section, i) => (
+            <div key={i} className="space-y-4">
+              <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500">{section.title}</h2>
+              <div className="bg-zinc-900/50 border border-white/10 rounded-2xl overflow-hidden divide-y divide-white/5">
+                {section.items.map((item, j) => (
+                  <div key={j} className="flex items-center justify-between p-4 hover:bg-white/5 transition-colors cursor-pointer group">
+                    <div className="flex items-center gap-4">
+                      <div className="text-gray-400 group-hover:text-blue-500 transition-colors">
+                        {item.icon}
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500 font-medium">{item.label}</p>
+                        <p className="text-sm font-medium">{item.value}</p>
+                      </div>
                     </div>
-                    <div className="text-sm text-slate-500 font-medium">
-                      {profile?.plan === 'free' ? '1 analysis per month' : 'Unlimited analysis & features'}
-                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-700" />
                   </div>
-                </div>
-                <Link
-                  to="/pricing"
-                  className="px-6 py-3 bg-white text-blue-600 border-2 border-blue-100 rounded-xl font-black text-sm hover:bg-blue-50 transition-all"
-                >
-                  {profile?.plan === 'free' ? 'Upgrade' : 'Manage'}
-                </Link>
+                ))}
               </div>
             </div>
+          ))}
+
+          <div className="pt-8 border-t border-white/10 flex justify-between items-center">
+             <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 text-red-500 hover:text-red-400 font-semibold transition-colors"
+             >
+                <LogOut className="w-5 h-5" />
+                Sign Out
+             </button>
+             <button className="bg-white text-black px-6 py-2 rounded-xl font-bold hover:bg-gray-200 transition-colors">
+                Save Changes
+             </button>
           </div>
         </div>
       </div>
-    </Layout>
+    </div>
   );
-};
+}
 
-export default SettingsPage;
+function Clock({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
